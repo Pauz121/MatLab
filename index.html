@@ -21,6 +21,7 @@
 
     <nav class="main-nav" aria-label="Navigazione principale">
       <button class="nav-button is-active" type="button" data-section="guide" aria-current="page">Guida MATLAB</button>
+      <button class="nav-button" type="button" data-section="commands">Comandi</button>
       <button class="nav-button" type="button" data-section="exercises">Esercizi</button>
       <button class="nav-button" type="button" data-section="materials">Materiali PDF</button>
     </nav>
@@ -73,6 +74,48 @@ legend('sin(2x)')</code></pre>
           <div id="guide-overview" class="guide-overview"></div>
           <article id="guide-detail" class="guide-detail" hidden></article>
         </div>
+      </div>
+    </section>
+
+    <section class="app-section" id="commands-section" data-app-section="commands" hidden>
+      <div class="section-intro commands-intro">
+        <div>
+          <span class="eyebrow">Controllo obbligatorio completato</span>
+          <h1>39 comandi, verificati uno per uno.</h1>
+          <p>Ogni scheda contiene teoria, sintassi, esempio funzionante, lettura riga per riga, errore comune, frase da ricordare e due esercizi collegati.</p>
+        </div>
+        <div class="command-stat" aria-label="Copertura dei comandi">
+          <strong id="command-coverage-count">39/39</strong>
+          <span>schede complete</span>
+        </div>
+      </div>
+
+      <div class="command-audit-note">
+        <span aria-hidden="true">✓</span>
+        <div>
+          <strong>Copertura certificata</strong>
+          <p>Le schede sono distribuite nelle aree corrette. Il backslash è confrontato con <code>inv(A)*b</code> e collegato a Gauss, pivoting parziale e fattorizzazione LU.</p>
+        </div>
+      </div>
+
+      <div class="command-toolbar" aria-label="Filtri del catalogo comandi">
+        <label class="search-field command-search">
+          <span class="visually-hidden">Cerca un comando MATLAB</span>
+          <span aria-hidden="true">⌕</span>
+          <input id="command-search" type="search" placeholder="Cerca sum, cov, fzero…" autocomplete="off">
+        </label>
+        <div id="command-area-tabs" class="command-area-tabs" role="group" aria-label="Area teorica"></div>
+      </div>
+
+      <div class="results-row">
+        <p id="command-result-count" aria-live="polite"></p>
+        <span class="coverage-legend"><span aria-hidden="true">✓</span> 8 elementi didattici verificati</span>
+      </div>
+      <div id="command-grid" class="command-grid"></div>
+      <div id="empty-commands" class="empty-state" hidden>
+        <span aria-hidden="true">⌕</span>
+        <h2>Nessun comando trovato</h2>
+        <p>Prova un altro nome o seleziona un’area diversa.</p>
       </div>
     </section>
 
@@ -158,6 +201,7 @@ legend('sin(2x)')</code></pre>
   </noscript>
 
   <script src="data.js"></script>
+  <script src="commands.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

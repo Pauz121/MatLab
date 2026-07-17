@@ -1290,6 +1290,336 @@ h3 {
   font-weight: 800;
 }
 
+.commands-intro {
+  align-items: center;
+}
+
+.command-stat {
+  min-width: 210px;
+  padding: 1.3rem;
+  border-radius: 16px;
+  color: white;
+  background: linear-gradient(145deg, var(--green), color-mix(in srgb, var(--green) 72%, #102b4d));
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.command-stat strong,
+.command-stat span {
+  display: block;
+}
+
+.command-stat strong {
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.command-stat span {
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+}
+
+.command-audit-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--green) 38%, var(--line));
+  border-radius: var(--radius-md);
+  background: var(--green-soft);
+}
+
+.command-audit-note > span {
+  display: grid;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  background: var(--green);
+  font-weight: 900;
+}
+
+.command-audit-note p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.command-audit-note code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 5px;
+  color: var(--navy-strong);
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  font-family: var(--font-mono);
+}
+
+.command-toolbar {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.32fr) 1fr;
+  gap: 0.8rem;
+  align-items: center;
+  margin-bottom: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.command-area-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.command-area-tabs .filter-chip {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.command-area-tabs .filter-chip:hover,
+.command-area-tabs .filter-chip.is-active {
+  border-color: var(--navy);
+  color: white;
+  background: var(--navy);
+}
+
+[data-theme="dark"] .command-area-tabs .filter-chip:hover,
+[data-theme="dark"] .command-area-tabs .filter-chip.is-active {
+  color: #10243d;
+}
+
+.coverage-legend {
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.command-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.command-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.command-card[open] {
+  border-color: color-mix(in srgb, var(--navy) 42%, var(--line));
+  box-shadow: var(--shadow);
+}
+
+.command-card > summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.command-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+.command-card > summary::after {
+  content: "+";
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--navy);
+  background: var(--surface-soft);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.command-card[open] > summary::after {
+  content: "−";
+}
+
+.command-card[open] > summary {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--blue-soft) 45%, var(--surface));
+}
+
+.command-summary-main {
+  display: grid;
+  grid-template-columns: minmax(92px, auto) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.command-name {
+  display: inline-grid;
+  min-height: 48px;
+  place-items: center;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  color: #f7fbff;
+  background: var(--surface-code);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.command-summary-main h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.13rem;
+}
+
+.command-summary-main p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.command-summary-meta {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.command-areas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem;
+}
+
+.command-areas span {
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  color: var(--navy-strong);
+  background: var(--blue-soft);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.command-complete {
+  color: var(--green);
+  font-size: 0.7rem;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.command-card-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  padding: 1.1rem;
+}
+
+.command-section {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-soft) 36%, var(--surface));
+}
+
+.command-section h3,
+.command-exercise h3 {
+  margin-bottom: 0.65rem;
+  color: var(--navy-strong);
+  font-size: 0.95rem;
+}
+
+.command-section p,
+.command-section li,
+.command-exercise p {
+  font-size: 0.84rem;
+}
+
+.command-section p:last-child,
+.command-section ul:last-child,
+.command-exercise p:last-child {
+  margin-bottom: 0;
+}
+
+.command-section .code-block {
+  margin: 0;
+}
+
+.command-lines,
+.command-remember,
+.command-exercise-grid,
+.command-source {
+  grid-column: 1 / -1;
+}
+
+.command-lines .line-explanations {
+  margin-bottom: 0;
+}
+
+.command-remember {
+  margin: 0;
+}
+
+.command-exercise-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.command-exercise {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-soft) 38%, var(--surface));
+}
+
+.command-exercise-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.command-exercise-link {
+  margin-top: 0.75rem;
+  color: var(--navy);
+  font-weight: 850;
+}
+
+.compact-code {
+  margin-top: 0.7rem;
+}
+
+.compact-code pre {
+  max-height: 170px;
+  overflow: auto;
+}
+
+.command-source {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: right;
+}
+
 .site-footer {
   display: flex;
   justify-content: space-between;
@@ -1399,6 +1729,12 @@ h3 {
     grid-template-columns: 1fr;
     gap: 0.35rem;
   }
+
+  .command-toolbar,
+  .command-card-body,
+  .command-exercise-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 620px) {
@@ -1465,6 +1801,53 @@ h3 {
 
   .materials-intro .material-stat {
     width: 100%;
+  }
+
+  .commands-intro .command-stat {
+    width: 100%;
+  }
+
+  .command-area-tabs {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .command-area-tabs .filter-chip {
+    width: 100%;
+    text-align: left;
+  }
+
+  .command-card > summary {
+    grid-template-columns: 1fr;
+    padding-right: 3.8rem;
+  }
+
+  .command-card > summary::after {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .command-summary-main {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .command-name {
+    justify-self: start;
+    min-height: 40px;
+  }
+
+  .command-summary-meta {
+    align-items: flex-start;
+  }
+
+  .command-areas {
+    justify-content: flex-start;
+  }
+
+  .command-card-body {
+    padding: 0.8rem;
   }
 
   .lesson-nav {

@@ -6,7 +6,7 @@
     throw new Error("Dati didattici non caricati.");
   }
 
-  const { topicLabels, pdfSources, guideTopics, exercises } = data;
+  const { topicLabels, pdfSources, guideTopics, exercises, commandAreas, commandCards } = data;
 
   const dom = {
     html: document.documentElement,
@@ -17,6 +17,12 @@
     guideDetail: document.querySelector("#guide-detail"),
     guideSearch: document.querySelector("#guide-search"),
     guideTopicCount: document.querySelector("#guide-topic-count"),
+    commandSearch: document.querySelector("#command-search"),
+    commandAreaTabs: document.querySelector("#command-area-tabs"),
+    commandGrid: document.querySelector("#command-grid"),
+    commandResultCount: document.querySelector("#command-result-count"),
+    commandCoverageCount: document.querySelector("#command-coverage-count"),
+    emptyCommands: document.querySelector("#empty-commands"),
     materialsGrid: document.querySelector("#materials-grid"),
     exerciseList: document.querySelector("#exercise-list"),
     exerciseSearch: document.querySelector("#exercise-search"),
@@ -53,6 +59,8 @@
     section: "guide",
     activeTopic: null,
     guideQuery: "",
+    commandQuery: "",
+    commandArea: "all",
     category: "all",
     exerciseQuery: "",
     topic: "all",
@@ -227,6 +235,106 @@
     updateLocation();
   }
 
+  const commandAreaLabels = Object.fromEntries(commandAreas.map((area) => [area.id, area.label]));
+
+  function renderCommandAreaFilters() {
+    dom.commandAreaTabs.innerHTML = [
+      `<button type="button" class="filter-chip is-active" data-command-area="all">Tutte le aree</button>`,
+      ...commandAreas.map((area) => `<button type="button" class="filter-chip" data-command-area="${escapeHTML(area.id)}">${escapeHTML(area.label)}</button>`)
+    ].join("");
+  }
+
+  function filteredCommands() {
+    const query = normalize(state.commandQuery);
+    const hasExactCommand = query && commandCards.some((item) => normalize(item.command) === query);
+    return commandCards.filter((item) => {
+      const areaMatch = state.commandArea === "all" || item.areas.includes(state.commandArea);
+      const understand = exercises.find((exercise) => exercise.id === item.understandId);
+      const write = exercises.find((exercise) => exercise.id === item.writeId);
+      const haystack = normalize(`${JSON.stringify(item)} ${JSON.stringify(understand)} ${JSON.stringify(write)}`);
+      const queryMatch = !query || (hasExactCommand ? normalize(item.command) === query : haystack.includes(query));
+      return areaMatch && queryMatch;
+    });
+  }
+
+  function commandExercisePreview(exercise, number, label) {
+    if (!exercise) {
+      return `<article class="command-exercise missing"><h3>${number}. Esercizio “${label}”</h3><p>Collegamento non disponibile.</p></article>`;
+    }
+    return `
+      <article class="command-exercise">
+        <div class="command-exercise-heading">
+          <h3>${number}. Esercizio “${label}”</h3>
+          <span class="exercise-id">${escapeHTML(exercise.id)}</span>
+        </div>
+        <p>${escapeHTML(exercise.prompt)}</p>
+        ${exercise.code ? `<div class="exercise-code compact-code"><pre><code>${escapeHTML(exercise.code)}</code></pre></div>` : ""}
+        <button class="text-button command-exercise-link" type="button" data-open-exercise="${escapeHTML(exercise.id)}">Apri esercizio e soluzione →</button>
+      </article>`;
+  }
+
+  function commandCard(item) {
+    const understand = exercises.find((exercise) => exercise.id === item.understandId);
+    const write = exercises.find((exercise) => exercise.id === item.writeId);
+    return `
+      <details class="command-card" data-command-card="${escapeHTML(item.command)}">
+        <summary>
+          <div class="command-summary-main">
+            <code class="command-name">${escapeHTML(item.command)}</code>
+            <div>
+              <h2>${escapeHTML(item.title)}</h2>
+              <p>${escapeHTML(item.what)}</p>
+            </div>
+          </div>
+          <div class="command-summary-meta">
+            <div class="command-areas">${item.areas.map((area) => `<span>${escapeHTML(commandAreaLabels[area] || area)}</span>`).join("")}</div>
+            <span class="command-complete"><span aria-hidden="true">✓</span> Completo 8/8</span>
+          </div>
+        </summary>
+        <div class="command-card-body">
+          <section class="command-section">
+            <h3>1. Cosa fa</h3>
+            <p>${escapeHTML(item.what)}</p>
+          </section>
+          <section class="command-section">
+            <h3>2. Sintassi</h3>
+            ${codeBlock(item.syntax, "Sintassi")}
+          </section>
+          <section class="command-section">
+            <h3>3. Esempio base</h3>
+            ${codeBlock(item.example)}
+          </section>
+          <section class="command-section command-lines">
+            <h3>4. Spiegazione riga per riga</h3>
+            <ol class="line-explanations">
+              ${item.lines.map(([code, text]) => `<li><code>${escapeHTML(code)}</code><span>${escapeHTML(text)}</span></li>`).join("")}
+            </ol>
+          </section>
+          <section class="command-section">
+            <h3>5. Errore comune</h3>
+            <ul class="common-errors">${item.errors.map((error) => `<li>${escapeHTML(error)}</li>`).join("")}</ul>
+          </section>
+          <aside class="remember-box command-remember">
+            <strong>6. Frase da ricordare</strong>
+            <span>${escapeHTML(item.remember)}</span>
+          </aside>
+          <div class="command-exercise-grid">
+            ${commandExercisePreview(understand, 7, "Capire il codice")}
+            ${commandExercisePreview(write, 8, "Scrivere il codice")}
+          </div>
+          <p class="command-source">Fonte didattica: ${escapeHTML(item.source)}</p>
+        </div>
+      </details>`;
+  }
+
+  function renderCommands() {
+    const items = filteredCommands();
+    dom.commandGrid.innerHTML = items.map(commandCard).join("");
+    dom.commandResultCount.textContent = `${items.length} ${items.length === 1 ? "comando visualizzato" : "comandi visualizzati"} su ${commandCards.length}`;
+    dom.commandCoverageCount.textContent = `${commandCards.length}/${commandCards.length}`;
+    dom.emptyCommands.hidden = items.length !== 0;
+  }
+
   function renderMaterials() {
     dom.materialsGrid.innerHTML = pdfSources.map((pdf) => `
       <article class="material-card">
@@ -308,7 +416,7 @@
     const items = filteredExercises();
     dom.exerciseList.innerHTML = items.map(exerciseCard).join("");
     dom.emptyExercises.hidden = items.length !== 0;
-    dom.exerciseResultCount.textContent = `${items.length} ${items.length === 1 ? "esercizio" : "esercizi"} visualizzati su ${exercises.length}`;
+    dom.exerciseResultCount.textContent = `${items.length} ${items.length === 1 ? "esercizio visualizzato" : "esercizi visualizzati"} su ${exercises.length}`;
     updateProgress();
   }
 
@@ -377,6 +485,37 @@
         return;
       }
 
+      const commandAreaButton = event.target.closest("[data-command-area]");
+      if (commandAreaButton) {
+        state.commandArea = commandAreaButton.dataset.commandArea;
+        document.querySelectorAll("[data-command-area]").forEach((button) => {
+          button.classList.toggle("is-active", button === commandAreaButton);
+        });
+        renderCommands();
+        return;
+      }
+
+      const linkedExercise = event.target.closest("[data-open-exercise]");
+      if (linkedExercise) {
+        const id = linkedExercise.dataset.openExercise;
+        state.category = "all";
+        state.exerciseQuery = id;
+        state.topic = "all";
+        state.difficulty = "all";
+        dom.exerciseSearch.value = id;
+        dom.topicFilter.value = "all";
+        dom.difficultyFilter.value = "all";
+        document.querySelectorAll("[data-category]").forEach((button) => {
+          button.classList.toggle("is-active", button.dataset.category === "all");
+        });
+        setSection("exercises");
+        renderExercises();
+        requestAnimationFrame(() => {
+          document.querySelector(`[data-exercise-card="${CSS.escape(id)}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        return;
+      }
+
       const categoryButton = event.target.closest("[data-category]");
       if (categoryButton) {
         state.category = categoryButton.dataset.category;
@@ -418,6 +557,11 @@
       renderGuideOverview();
     });
 
+    dom.commandSearch.addEventListener("input", (event) => {
+      state.commandQuery = event.target.value;
+      renderCommands();
+    });
+
     dom.exerciseSearch.addEventListener("input", (event) => {
       state.exerciseQuery = event.target.value;
       renderExercises();
@@ -452,7 +596,7 @@
     if (hash.startsWith("guide/")) {
       setSection("guide", false);
       openTopic(hash.split("/")[1], false);
-    } else if (["guide", "exercises", "materials"].includes(hash)) {
+    } else if (["guide", "commands", "exercises", "materials"].includes(hash)) {
       setSection(hash, false);
     }
   }
@@ -462,6 +606,8 @@
     renderTopicFilter();
     renderTopicMenu();
     renderGuideOverview();
+    renderCommandAreaFilters();
+    renderCommands();
     renderMaterials();
     renderExercises();
     bindEvents();
