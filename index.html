@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mini piattaforma interattiva per studiare MATLAB: guida, esempi ed esercizi tratti dai materiali del corso.">
+  <title>MATLAB Start — Guida ed esercizi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Vai al contenuto</a>
+
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="MATLAB Start, pagina iniziale">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>
+        <strong>MATLAB Start</strong>
+        <small>Fondamenti, esempi, pratica</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navigazione principale">
+      <button class="nav-button is-active" type="button" data-section="guide" aria-current="page">Guida MATLAB</button>
+      <button class="nav-button" type="button" data-section="exercises">Esercizi</button>
+      <button class="nav-button" type="button" data-section="materials">Materiali PDF</button>
+    </nav>
+
+    <button class="icon-button theme-toggle" type="button" aria-label="Attiva tema scuro" title="Cambia tema">
+      <span aria-hidden="true">◐</span>
+    </button>
+  </header>
+
+  <main id="main-content">
+    <section class="app-section is-active" id="guide-section" data-app-section="guide">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">Percorso guidato · da zero</span>
+          <h1>MATLAB, un concetto alla volta.</h1>
+          <p>Spiegazioni essenziali, esempi commentati e collegamenti ai materiali del corso. Inizia dalla guida oppure passa subito alla pratica.</p>
+          <div class="hero-actions">
+            <button class="button button-primary" type="button" data-open-topic="variabili">Inizia dalle variabili</button>
+            <button class="button button-secondary" type="button" data-section-jump="exercises">Vai agli esercizi</button>
+          </div>
+        </div>
+        <div class="hero-code" aria-label="Esempio MATLAB">
+          <div class="code-window-bar"><span></span><span></span><span></span><small>primo_grafico.m</small></div>
+          <pre><code>x = linspace(0, 2*pi, 200);
+y = sin(2*x);
+plot(x, y, 'r')
+legend('sin(2x)')</code></pre>
+          <p><span aria-hidden="true">✓</span> Quattro righe, una curva completa.</p>
+        </div>
+      </div>
+
+      <div class="study-layout">
+        <aside class="topic-panel" aria-label="Argomenti della guida">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">Indice</span>
+              <h2>Argomenti</h2>
+            </div>
+            <span class="count-badge" id="guide-topic-count">0</span>
+          </div>
+          <label class="search-field compact-search">
+            <span class="visually-hidden">Cerca nella guida</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="guide-search" type="search" placeholder="Cerca funzione o concetto…" autocomplete="off">
+          </label>
+          <nav id="topic-menu" class="topic-menu" aria-label="Indice della guida"></nav>
+        </aside>
+
+        <div class="guide-stage">
+          <div id="guide-overview" class="guide-overview"></div>
+          <article id="guide-detail" class="guide-detail" hidden></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="app-section" id="exercises-section" data-app-section="exercises" hidden>
+      <div class="section-intro">
+        <div>
+          <span class="eyebrow">Allenamento interattivo</span>
+          <h1>Impara a leggere. Poi prova a scrivere.</h1>
+          <p>Ogni esercizio ha un’area di risposta, una soluzione verificabile e una spiegazione ragionata.</p>
+        </div>
+        <div class="progress-card" aria-live="polite">
+          <span class="progress-value" id="completed-count">0</span>
+          <span>completati su <strong id="exercise-total">0</strong></span>
+          <div class="progress-track"><span id="progress-bar"></span></div>
+        </div>
+      </div>
+
+      <div class="exercise-toolbar" aria-label="Filtri degli esercizi">
+        <div class="category-tabs" role="group" aria-label="Categoria">
+          <button type="button" class="filter-chip is-active" data-category="all">Tutti</button>
+          <button type="button" class="filter-chip" data-category="capire">A · Capire il codice</button>
+          <button type="button" class="filter-chip" data-category="scrivere">B · Scrivere il codice</button>
+        </div>
+        <label class="search-field exercise-search">
+          <span class="visually-hidden">Cerca negli esercizi</span>
+          <span aria-hidden="true">⌕</span>
+          <input id="exercise-search" type="search" placeholder="Cerca un esercizio…" autocomplete="off">
+        </label>
+        <label class="select-field">
+          <span>Argomento</span>
+          <select id="topic-filter"><option value="all">Tutti gli argomenti</option></select>
+        </label>
+        <label class="select-field">
+          <span>Difficoltà</span>
+          <select id="difficulty-filter">
+            <option value="all">Tutti i livelli</option>
+            <option value="facile">Facile</option>
+            <option value="medio">Medio</option>
+            <option value="difficile">Difficile</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="results-row">
+        <p id="exercise-result-count" aria-live="polite"></p>
+        <button class="text-button" id="reset-filters" type="button">Azzera filtri</button>
+      </div>
+      <div id="exercise-list" class="exercise-list"></div>
+      <div id="empty-exercises" class="empty-state" hidden>
+        <span aria-hidden="true">⌕</span>
+        <h2>Nessun esercizio trovato</h2>
+        <p>Prova a cambiare parola o ad azzerare i filtri.</p>
+      </div>
+    </section>
+
+    <section class="app-section" id="materials-section" data-app-section="materials" hidden>
+      <div class="section-intro materials-intro">
+        <div>
+          <span class="eyebrow">Ricognizione completa</span>
+          <h1>11 PDF, organizzati in un percorso unico.</h1>
+          <p>I materiali originali restano la fonte del corso. Qui trovi cosa contengono e in quali sezioni della piattaforma sono stati integrati.</p>
+        </div>
+        <div class="material-stat"><strong>258</strong><span>pagine analizzate</span></div>
+      </div>
+      <div class="coverage-note">
+        <span aria-hidden="true">✓</span>
+        <div>
+          <strong>Nessuna duplicazione inutile</strong>
+          <p>I contenuti ripetuti tra i PDF sono stati consolidati; gli argomenti avanzati sono mappati qui senza appesantire il percorso iniziale.</p>
+        </div>
+      </div>
+      <div id="materials-grid" class="materials-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>MATLAB Start</strong> · Piattaforma locale, nessun server necessario.</p>
+    <p>I contenuti sono una riorganizzazione didattica dei PDF presenti nella cartella del progetto.</p>
+  </footer>
+
+  <noscript>
+    <div class="noscript-message">Per usare filtri, esercizi e soluzioni è necessario attivare JavaScript.</div>
+  </noscript>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
