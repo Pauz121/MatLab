@@ -288,7 +288,7 @@
           </div>
           <div class="command-summary-meta">
             <div class="command-areas">${item.areas.map((area) => `<span>${escapeHTML(commandAreaLabels[area] || area)}</span>`).join("")}</div>
-            <span class="command-complete"><span aria-hidden="true">✓</span> Completo 8/8</span>
+            <span class="command-complete"><span aria-hidden="true">✓</span> Completo 9/9</span>
           </div>
         </summary>
         <div class="command-card-body">
@@ -318,6 +318,7 @@
             <strong>6. Frase da ricordare</strong>
             <span>${escapeHTML(item.remember)}</span>
           </aside>
+          <section class="command-demo-host" data-command-demo="${escapeHTML(item.command)}" aria-label="Demo interattiva di ${escapeHTML(item.command)}"></section>
           <div class="command-exercise-grid">
             ${commandExercisePreview(understand, 7, "Capire il codice")}
             ${commandExercisePreview(write, 8, "Scrivere il codice")}
@@ -333,6 +334,7 @@
     dom.commandResultCount.textContent = `${items.length} ${items.length === 1 ? "comando visualizzato" : "comandi visualizzati"} su ${commandCards.length}`;
     dom.commandCoverageCount.textContent = `${commandCards.length}/${commandCards.length}`;
     dom.emptyCommands.hidden = items.length !== 0;
+    window.MATLAB_DEMO_ENGINE?.mountAll();
   }
 
   function renderMaterials() {

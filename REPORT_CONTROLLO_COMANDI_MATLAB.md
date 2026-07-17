@@ -19,6 +19,8 @@ Per ogni elemento sono stati verificati:
 7. esercizio “Capire il codice”;
 8. esercizio “Scrivere il codice”.
 
+Dal successivo aggiornamento visuale, ogni comando include anche un nono elemento obbligatorio: una demo interattiva con input, comando, output, controlli e spiegazione passo-passo. Il collaudo completo è documentato in `REPORT_DEMO_INTERATTIVE_MATLAB.md`.
+
 ## Comandi già presenti con copertura completa riutilizzabile
 
 `rand`, `randi`, `plot`, `polyfit`, `polyval`.

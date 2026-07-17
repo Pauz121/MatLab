@@ -1,0 +1,156 @@
+(function () {
+  "use strict";
+
+  const data = window.MATLAB_STUDY_DATA;
+  if (!data) throw new Error("Caricare i dati MATLAB prima delle demo.");
+
+  const text = (key, label, placeholder = "") => ({ key, label, control: "text", placeholder });
+  const number = (key, label, min, max, step = 1) => ({ key, label, control: "number", min, max, step });
+  const select = (key, label, options) => ({ key, label, control: "select", options });
+  const example = (label, inputs) => ({ label, inputs });
+  const demo = (command, type, fields, examples, explanation, note = "") => ({
+    command, type, fields, examples, explanation, note,
+    steps: [
+      "Leggi e modifica i dati iniziali.",
+      "Osserva il comando e i parametri evidenziati.",
+      "Esegui il calcolo e confronta input e output.",
+      "Interpreta il risultato con la spiegazione visiva."
+    ]
+  });
+
+  const vectorField = [text("a", "Vettore x", "1, 2, 3, 4")];
+  const matrixField = [text("a", "Matrice A", "1, 2; 3, 4")];
+
+  const commandDemos = [
+    demo("sum", "A · Vettori", vectorField,
+      [example("Somma positiva", { a: "1, 2, 3, 4" }), example("Con valori negativi", { a: "5, -2, 7, -1" })],
+      "Tutti gli elementi partecipano: la demo li evidenzia e li raccoglie in un unico totale."),
+    demo("sort", "A · Vettori", vectorField,
+      [example("Disordinato", { a: "4, 1, 3, 2" }), example("Con duplicati", { a: "7, 2, 7, -1, 4" })],
+      "Ogni colore identifica lo stesso elemento prima e dopo il riordinamento."),
+    demo("max", "A · Vettori", vectorField,
+      [example("Massimo interno", { a: "4, 9, 2, 6" }), example("Massimo ripetuto", { a: "3, 8, 1, 8" })],
+      "La cella evidenziata è il massimo; MATLAB restituisce anche l’indice della prima occorrenza."),
+    demo("min", "A · Vettori", vectorField,
+      [example("Minimo negativo", { a: "4, -1, 2, 7" }), example("Minimo ripetuto", { a: "0, 5, 0, 9" })],
+      "La cella evidenziata è il minimo; il secondo output indica la prima posizione trovata."),
+    demo("dot", "A · Vettori", [text("a", "Vettore a"), text("b", "Vettore b")],
+      [example("Tre componenti", { a: "1, 2, 3", b: "4, 0, -1" }), example("Vettori ortogonali", { a: "1, 0", b: "0, 2" })],
+      "Prima si moltiplicano le componenti corrispondenti, poi si sommano tutti i prodotti."),
+    demo("norm", "A · Vettori", vectorField,
+      [example("Triangolo 3-4-5", { a: "3, 4" }), example("Tre dimensioni", { a: "2, -1, 2" })],
+      "La norma 2 è la radice della somma dei quadrati; con due componenti appare come la lunghezza di una freccia."),
+    demo("mean", "A · Vettori", vectorField,
+      [example("Dati simmetrici", { a: "2, 4, 6, 8" }), example("Con valore estremo", { a: "2, 3, 4, 20" })],
+      "La linea dell’indicatore mostra il punto di equilibrio aritmetico dei dati."),
+    demo("median", "A · Vettori", vectorField,
+      [example("Numero pari", { a: "9, 1, 5, 3" }), example("Numero dispari", { a: "8, 2, 5, 1, 4" })],
+      "I dati vengono ordinati e si evidenzia il centro; con due valori centrali se ne calcola la media."),
+    demo("mode", "A · Vettori", vectorField,
+      [example("Moda unica", { a: "1, 2, 2, 3, 3, 3" }), example("Due frequenze", { a: "4, 4, 2, 2, 2, 7" })],
+      "Le barre delle frequenze rendono visibile quale valore compare più volte."),
+    demo("var", "A · Vettori", vectorField,
+      [example("Scarti semplici", { a: "1, 2, 3" }), example("Dispersione alta", { a: "1, 2, 9, 10" })],
+      "La demo collega ogni dato al suo scarto dalla media e usa la normalizzazione campionaria n−1."),
+    demo("std", "A · Vettori", vectorField,
+      [example("Scarti semplici", { a: "1, 2, 3" }), example("Dispersione alta", { a: "1, 2, 9, 10" })],
+      "La deviazione standard è la radice della varianza e torna alle stesse unità dei dati."),
+    demo("zscore", "A · Vettori", vectorField,
+      [example("Standardizzazione base", { a: "1, 2, 3" }), example("Scala diversa", { a: "10, 20, 30, 40" })],
+      "Dopo la trasformazione la media diventa circa 0 e la deviazione standard campionaria circa 1."),
+
+    demo("det", "B · Matrici", matrixField,
+      [example("Matrice 2×2", { a: "1, 2; 3, 4" }), example("Determinante positivo", { a: "3, 1; 2, 5" })],
+      "Per una 2×2 la demo incrocia i prodotti ad−bc e mostra il valore orientato dell’area."),
+    demo("rank", "B · Matrici", matrixField,
+      [example("Righe dipendenti", { a: "1, 2; 2, 4" }), example("Rango pieno", { a: "1, 2, 0; 0, 1, 3; 2, 0, 1" })],
+      "I pivot evidenziati corrispondono alle direzioni indipendenti trovate dall’eliminazione."),
+    demo("inv", "B · Matrici", matrixField,
+      [example("Diagonale", { a: "2, 0; 0, 4" }), example("Matrice piena", { a: "2, 1; 1, 3" })],
+      "La demo affianca A, A⁻¹ e il prodotto, che deve ricostruire la matrice identità."),
+    demo("lu", "B · Matrici", matrixField,
+      [example("Senza scambio", { a: "4, 3; 6, 3" }), example("Tre per tre", { a: "2, 1, 1; 4, -6, 0; -2, 7, 2" })],
+      "L raccoglie i moltiplicatori sotto la diagonale, U il risultato triangolare superiore.",
+      "Demo didattica LU senza pivoting: scegliere esempi con pivot non nullo."),
+    demo("A\\b", "B · Matrici", [text("a", "Matrice A"), text("b", "Vettore b")],
+      [example("Sistema 2×2", { a: "2, 1; 1, 3", b: "4, 7" }), example("Tre incognite", { a: "3, 1, -1; 2, 4, 1; -1, 2, 5", b: "4, 1, 1" })],
+      "La soluzione x viene reinserita in A·x per mostrare che ricostruisce b con residuo quasi nullo."),
+    demo("cov", "B · Matrici", [text("a", "Variabile x"), text("b", "Variabile y")],
+      [example("Relazione positiva", { a: "1, 2, 3, 4", b: "2, 4, 6, 8" }), example("Relazione negativa", { a: "1, 2, 3, 4", b: "8, 6, 4, 2" })],
+      "La nuvola di punti e il segno della covarianza mostrano se le variabili crescono insieme o in direzioni opposte."),
+    demo("corrcoef", "B · Matrici", [text("a", "Variabile x"), text("b", "Variabile y")],
+      [example("Correlazione perfetta", { a: "1, 2, 3, 4", b: "2, 4, 6, 8" }), example("Relazione debole", { a: "1, 2, 3, 4, 5", b: "2, 5, 1, 4, 3" })],
+      "La correlazione standardizza la covarianza nell’intervallo [−1,1]."),
+    demo("eig", "B · Matrici", matrixField,
+      [example("Matrice diagonale", { a: "2, 0; 0, 5" }), example("Matrice simmetrica", { a: "3, 1; 1, 3" })],
+      "Gli autovettori indicano direzioni che la trasformazione non ruota: cambia solo la loro lunghezza secondo λ.",
+      "La demo accetta matrici 2×2 con autovalori reali."),
+    demo("eye", "B · Matrici", [number("n", "Dimensione n", 1, 7)],
+      [example("Identità 3×3", { n: "3" }), example("Identità 5×5", { n: "5" })],
+      "La diagonale vale 1 e tutte le altre celle valgono 0: moltiplicare per I non cambia il vettore."),
+    demo("diag", "B · Matrici", [text("a", "Vettore o matrice")],
+      [example("Vettore → matrice", { a: "2, 4, 6" }), example("Matrice → diagonale", { a: "1, 2, 3; 4, 5, 6; 7, 8, 9" })],
+      "Un vettore viene disposto sulla diagonale; una matrice restituisce invece la propria diagonale principale."),
+    demo("magic", "B · Matrici", [number("n", "Ordine n", 3, 5)],
+      [example("Magic 3", { n: "3" }), example("Magic 4", { n: "4" })],
+      "Colori e somme mostrano che righe, colonne e diagonali condividono la stessa costante magica.",
+      "La demo genera ordini 3, 4 e 5."),
+
+    demo("rand", "C · Generazione dati", [text("shape", "Dimensioni righe,colonne"), number("min", "Minimo", -20, 20, 0.1), number("max", "Massimo", -20, 20, 0.1)],
+      [example("Uniforme 0–1", { shape: "3, 4", min: "0", max: "1" }), example("Uniforme −2–3", { shape: "2, 5", min: "-2", max: "3" })],
+      "Ogni clic genera nuovi decimali uniformi: intervalli di uguale ampiezza hanno la stessa probabilità."),
+    demo("randi", "C · Generazione dati", [text("shape", "Dimensioni righe,colonne"), number("min", "Intero minimo", -20, 20), number("max", "Intero massimo", -20, 20)],
+      [example("Dado", { shape: "3, 4", min: "1", max: "6" }), example("Include lo zero", { shape: "2, 5", min: "0", max: "10" })],
+      "Gli estremi sono inclusi e ogni cella contiene un intero."),
+    demo("randn", "C · Generazione dati", [text("shape", "Dimensioni righe,colonne"), number("mean", "Media μ", -10, 10, 0.1), number("std", "Deviazione σ", 0.1, 10, 0.1)],
+      [example("Normale standard", { shape: "4, 5", mean: "0", std: "1" }), example("Normale traslata", { shape: "3, 6", mean: "10", std: "2" })],
+      "I valori si concentrano vicino alla media ma non sono limitati da estremi finiti."),
+
+    demo("prctile", "D · Statistica e grafici", [text("a", "Dati x"), number("p", "Percentile p", 0, 100, 1)],
+      [example("Mediana", { a: "1, 2, 3, 4", p: "50" }), example("Terzo quartile", { a: "2, 3, 5, 8, 13, 21", p: "75" })],
+      "La soglia colorata divide i dati: circa p% rimane alla sua sinistra."),
+    demo("histogram", "D · Statistica e grafici", [text("a", "Dati x"), number("bins", "Numero di bin", 2, 12)],
+      [example("Distribuzione semplice", { a: "1, 1, 2, 2, 2, 3, 4, 4, 5", bins: "5" }), example("Dati simmetrici", { a: "-2, -1, -1, 0, 0, 0, 1, 1, 2", bins: "5" })],
+      "Le barre contano quanti dati cadono in ciascun intervallo; cambiando i bin cambia la lettura visiva."),
+    demo("categorical", "D · Statistica e grafici", [text("labels", "Categorie separate da virgola")],
+      [example("Colori", { labels: "rosso, blu, rosso, verde, rosso, blu" }), example("Risposte", { labels: "sì, no, sì, sì, no" })],
+      "Ogni barra rappresenta il conteggio di una categoria, non una distanza numerica."),
+    demo("plot", "D · Statistica e grafici", [text("a", "Valori x"), text("b", "Valori y")],
+      [example("Parabola", { a: "-2, -1, 0, 1, 2", b: "4, 1, 0, 1, 4" }), example("Retta", { a: "0, 1, 2, 3, 4", b: "1, 3, 5, 7, 9" })],
+      "Ogni coppia (x,y) diventa un punto; la linea rende visibile l’andamento."),
+
+    demo("polyfit", "E · Fitting e interpolazione", [text("a", "Valori x"), text("b", "Valori y"), number("degree", "Grado", 1, 3)],
+      [example("Retta rumorosa", { a: "0, 1, 2, 3, 4", b: "1, 3.1, 4.8, 7.2, 8.9", degree: "1" }), example("Parabola", { a: "-2, -1, 0, 1, 2", b: "4.2, 1.1, 0.2, 0.9, 4.1", degree: "2" })],
+      "I punti restano osservazioni; la curva mostra il polinomio che riduce gli scarti quadratici."),
+    demo("polyval", "E · Fitting e interpolazione", [text("coeff", "Coefficienti p"), text("a", "Punti x")],
+      [example("Retta 2x+1", { coeff: "2, 1", a: "0, 1, 2, 3" }), example("Parabola x²−1", { coeff: "1, 0, -1", a: "-2, -1, 0, 1, 2" })],
+      "La demo legge i coefficienti dalla potenza più alta e calcola un valore y per ogni x."),
+    demo("interp1", "E · Fitting e interpolazione", [text("a", "Nodi x"), text("b", "Valori y")],
+      [example("Spezzata", { a: "0, 1, 2, 3", b: "0, 1, 4, 2" }), example("Crescente", { a: "0, 2, 4, 6", b: "1, 2, 3, 5" })],
+      "Fra due nodi la demo unisce i valori con un segmento, come l’interpolazione lineare 1D."),
+    demo("spline", "E · Fitting e interpolazione", [text("a", "Nodi x"), text("b", "Valori y")],
+      [example("Curva regolare", { a: "0, 1, 2, 3, 4", b: "0, 1, 0, 1, 0" }), example("Crescita variabile", { a: "0, 1, 2, 3", b: "0, 1, 1.2, 4" })],
+      "La curva cubica naturale raccorda i tratti con pendenza continua.",
+      "Visualizzazione didattica con spline cubica naturale; MATLAB usa condizioni al bordo proprie."),
+    demo("pchip", "E · Fitting e interpolazione", [text("a", "Nodi x"), text("b", "Valori y")],
+      [example("Forma crescente", { a: "0, 1, 2, 3", b: "0, 1, 1.2, 4" }), example("Picco", { a: "0, 1, 2, 3, 4", b: "0, 1, 3, 1, 0" })],
+      "Le pendenze a tratti vengono limitate per conservare meglio monotonia e forma dei dati."),
+
+    demo("fzero", "F · Equazioni e minimi", [select("mode", "Funzione", [{ value: "sqrt2", label: "x² − 2" }, { value: "cosx", label: "cos(x) − x" }]), text("interval", "Intervallo [a,b]")],
+      [example("Radice di 2", { mode: "sqrt2", interval: "1, 2" }), example("Punto fisso del coseno", { mode: "cosx", interval: "0, 1" })],
+      "Il marcatore rosso è il punto in cui la curva attraversa l’asse x."),
+    demo("fsolve", "F · Equazioni e minimi", [select("mode", "Sistema", [{ value: "circle", label: "Cerchio + retta" }, { value: "sumdiff", label: "Somma + differenza" }]), text("start", "Stima iniziale x₀,y₀")],
+      [example("Cerchio e diagonale", { mode: "circle", start: "0.7, 0.7" }), example("Somma e differenza", { mode: "sumdiff", start: "0, 0" })],
+      "Le due curve rappresentano le equazioni; il loro punto d’incontro annulla entrambi i residui."),
+    demo("fminsearch", "F · Equazioni e minimi", [select("mode", "Funzione", [{ value: "quad3", label: "(x−3)²+1" }, { value: "wavy", label: "0.15x²+sin(x)+2" }]), number("start", "Punto iniziale", -8, 8, 0.1)],
+      [example("Parabola", { mode: "quad3", start: "0" }), example("Funzione ondulata", { mode: "wavy", start: "2" })],
+      "I punti del percorso mostrano una ricerca senza derivate verso un minimo locale.",
+      "Demo didattica monodimensionale: usa una ricerca locale per visualizzare il concetto."),
+    demo("fminunc", "F · Equazioni e minimi", [select("mode", "Funzione", [{ value: "quad2", label: "(x−2)²+5" }, { value: "wavy", label: "0.15x²+sin(x)+2" }]), number("start", "Punto iniziale", -8, 8, 0.1)],
+      [example("Parabola", { mode: "quad2", start: "-2" }), example("Funzione ondulata", { mode: "wavy", start: "3" })],
+      "La sequenza evidenzia passi guidati dalla pendenza fino a un minimo locale.",
+      "Demo didattica 1D con gradiente numerico; non replica tutte le opzioni di fminunc.")
+  ];
+
+  data.commandDemos = commandDemos;
+}());
