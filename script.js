@@ -6,7 +6,16 @@
     throw new Error("Dati didattici non caricati.");
   }
 
-  const { topicLabels, pdfSources, guideTopics, exercises, commandAreas, commandCards } = data;
+  const {
+    topicLabels,
+    pdfSources,
+    guideTopics,
+    exercises,
+    commandAreas,
+    commandCards,
+    formulaCategories = [],
+    formulaCards = []
+  } = data;
 
   const dom = {
     html: document.documentElement,
@@ -17,6 +26,15 @@
     guideDetail: document.querySelector("#guide-detail"),
     guideSearch: document.querySelector("#guide-search"),
     guideTopicCount: document.querySelector("#guide-topic-count"),
+    formulaSearch: document.querySelector("#formula-search"),
+    formulaCategoryTabs: document.querySelector("#formula-category-tabs"),
+    formulaIndex: document.querySelector("#formula-index"),
+    formulaIndexCount: document.querySelector("#formula-index-count"),
+    formulaGrid: document.querySelector("#formula-grid"),
+    formulaResultCount: document.querySelector("#formula-result-count"),
+    formulaCoverageCount: document.querySelector("#formula-coverage-count"),
+    emptyFormulas: document.querySelector("#empty-formulas"),
+    resetFormulaFilters: document.querySelector("#reset-formula-filters"),
     commandSearch: document.querySelector("#command-search"),
     commandAreaTabs: document.querySelector("#command-area-tabs"),
     commandGrid: document.querySelector("#command-grid"),
@@ -59,6 +77,8 @@
     section: "guide",
     activeTopic: null,
     guideQuery: "",
+    formulaQuery: "",
+    formulaCategory: "all",
     commandQuery: "",
     commandArea: "all",
     category: "all",
@@ -117,6 +137,11 @@
 
   function codeBlock(code, label = "MATLAB") {
     return `<div class="code-block"><div class="code-label"><span>${escapeHTML(label)}</span><span>codice</span></div><pre><code>${escapeHTML(code)}</code></pre></div>`;
+  }
+
+  function pdfHref(file, page = null) {
+    const anchor = page ? `#page=${page}` : "";
+    return `${encodeURI(file)}${anchor}`;
   }
 
   function renderTopicMenu() {
@@ -235,6 +260,159 @@
     updateLocation();
   }
 
+  const formulaCategoryLabels = Object.fromEntries(formulaCategories.map((category) => [category.id, category.label]));
+
+  function renderFormulaCategoryFilters() {
+    dom.formulaCategoryTabs.innerHTML = [
+      `<button type="button" class="filter-chip is-active" data-formula-category="all">Tutte</button>`,
+      ...formulaCategories.map((category) => `
+        <button type="button" class="filter-chip" data-formula-category="${escapeHTML(category.id)}">${escapeHTML(category.label)}</button>`)
+    ].join("");
+  }
+
+  function filteredFormulas() {
+    const query = normalize(state.formulaQuery);
+    return formulaCards.filter((item) => {
+      const categoryMatch = state.formulaCategory === "all" || item.categories.includes(state.formulaCategory);
+      const haystack = normalize(`${JSON.stringify(item)} ${item.categories.map((category) => formulaCategoryLabels[category] || category).join(" ")}`);
+      return categoryMatch && (!query || haystack.includes(query));
+    });
+  }
+
+  function renderFormulaIndex() {
+    dom.formulaIndexCount.textContent = formulaCards.length;
+    dom.formulaIndex.innerHTML = formulaCards.map((item) => `
+      <button type="button" data-open-formula="${escapeHTML(item.id)}">
+        <span>${escapeHTML(item.number)}</span>
+        ${escapeHTML(item.title)}
+      </button>`).join("");
+  }
+
+  function formulaPanelButton(item, panel, label) {
+    return `<button class="formula-action" type="button" data-toggle-formula-panel="${panel}" data-formula-id="${escapeHTML(item.id)}" data-panel-label="${escapeHTML(label)}" aria-expanded="false" aria-controls="formula-${panel}-${escapeHTML(item.id)}">Mostra ${escapeHTML(label.toLowerCase())}</button>`;
+  }
+
+  function formulaCard(item) {
+    const sourceLink = pdfHref(item.source.file, item.source.page);
+    const commandLinks = item.commands.length
+      ? item.commands.map((command) => `<button type="button" class="formula-command-link" data-open-command="${escapeHTML(command)}"><code>${escapeHTML(command)}</code><span>Apri scheda</span></button>`).join("")
+      : `<button type="button" class="formula-command-link" data-open-command-all><span>Apri il catalogo completo</span></button>`;
+
+    return `
+      <details class="formula-card" data-formula-card="${escapeHTML(item.id)}">
+        <summary>
+          <div class="formula-summary-copy">
+            <span class="formula-number">${escapeHTML(item.number)}</span>
+            <div>
+              <h2>${escapeHTML(item.title)}</h2>
+              <p>${escapeHTML(item.concept)}</p>
+            </div>
+          </div>
+          <div class="formula-summary-side">
+            <div class="formula-categories">${item.categories.map((category) => `<span>${escapeHTML(formulaCategoryLabels[category] || category)}</span>`).join("")}</div>
+            <code class="formula-preview">${escapeHTML(item.formula)}</code>
+          </div>
+        </summary>
+        <div class="formula-card-body">
+          <section class="formula-explanation">
+            <span class="formula-section-label">1 · Concetto</span>
+            <h3>Cosa significa</h3>
+            <p>${escapeHTML(item.concept)}</p>
+          </section>
+          <section class="formula-display-block">
+            <span class="formula-section-label">2 · Formula</span>
+            <div class="formula-display" role="math" aria-label="${escapeHTML(item.formula)}">${escapeHTML(item.formula)}</div>
+          </section>
+          <section class="formula-symbols">
+            <span class="formula-section-label">3 · Simboli</span>
+            <h3>Come si legge</h3>
+            <dl>${item.symbols.map(([symbol, meaning]) => `<div><dt>${escapeHTML(symbol)}</dt><dd>${escapeHTML(meaning)}</dd></div>`).join("")}</dl>
+          </section>
+          <section class="formula-when">
+            <span class="formula-section-label">4 · Quando si usa</span>
+            <p>${escapeHTML(item.when)}</p>
+          </section>
+          <section class="formula-source-card">
+            <span class="formula-section-label">5 · Collegamento al PDF</span>
+            <h3>${escapeHTML(item.source.pages)}</h3>
+            <p>${escapeHTML(item.source.note)}</p>
+            <p class="formula-summary-reference">${escapeHTML(item.source.summary)}.</p>
+            <a href="${escapeHTML(sourceLink)}" target="_blank" rel="noopener">Apri la fonte alla pagina ${item.source.page} →</a>
+          </section>
+          <div class="formula-actions" aria-label="Approfondimenti della scheda">
+            ${formulaPanelButton(item, "example", "Esempio")}
+            ${formulaPanelButton(item, "error", "Errore comune")}
+            ${formulaPanelButton(item, "commands", "Comandi MATLAB")}
+          </div>
+          <section class="formula-reveal formula-example" id="formula-example-${escapeHTML(item.id)}" hidden>
+            <span class="formula-section-label">6 · Esempio pratico</span>
+            ${codeBlock(item.example.code)}
+            <p>${escapeHTML(item.example.note)}</p>
+          </section>
+          <section class="formula-reveal formula-error" id="formula-error-${escapeHTML(item.id)}" hidden>
+            <span class="formula-section-label">7 · Errore comune</span>
+            <p>${escapeHTML(item.error)}</p>
+          </section>
+          <section class="formula-reveal formula-command-panel" id="formula-commands-${escapeHTML(item.id)}" hidden>
+            <span class="formula-section-label">Collegamento operativo</span>
+            <p>Funzioni richiamate dalla scheda:</p>
+            <div class="formula-function-list">${item.matlabFunctions.map((command) => `<code>${escapeHTML(command)}</code>`).join("")}</div>
+            <div class="formula-command-links">${commandLinks}</div>
+          </section>
+          <aside class="formula-memory">
+            <span>8 · Frase da ricordare</span>
+            <strong>${escapeHTML(item.remember)}</strong>
+          </aside>
+        </div>
+      </details>`;
+  }
+
+  function renderFormulas() {
+    const items = filteredFormulas();
+    dom.formulaGrid.innerHTML = items.map(formulaCard).join("");
+    dom.formulaResultCount.textContent = `${items.length} ${items.length === 1 ? "scheda visualizzata" : "schede visualizzate"} su ${formulaCards.length}`;
+    dom.formulaCoverageCount.textContent = `${formulaCards.length}`;
+    dom.emptyFormulas.hidden = items.length !== 0;
+  }
+
+  function resetFormulaFilters() {
+    state.formulaQuery = "";
+    state.formulaCategory = "all";
+    dom.formulaSearch.value = "";
+    document.querySelectorAll("[data-formula-category]").forEach((button) => {
+      button.classList.toggle("is-active", button.dataset.formulaCategory === "all");
+    });
+    renderFormulas();
+  }
+
+  function openFormula(formulaId) {
+    resetFormulaFilters();
+    const card = [...document.querySelectorAll("[data-formula-card]")]
+      .find((item) => item.dataset.formulaCard === formulaId);
+    if (!card) return;
+    card.open = true;
+    requestAnimationFrame(() => card.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+
+  function openCommand(command = "") {
+    state.commandArea = "all";
+    state.commandQuery = command;
+    dom.commandSearch.value = command;
+    document.querySelectorAll("[data-command-area]").forEach((button) => {
+      button.classList.toggle("is-active", button.dataset.commandArea === "all");
+    });
+    setSection("commands");
+    renderCommands();
+    if (!command) return;
+    requestAnimationFrame(() => {
+      const card = [...document.querySelectorAll("[data-command-card]")]
+        .find((item) => item.dataset.commandCard === command);
+      if (!card) return;
+      card.open = true;
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   const commandAreaLabels = Object.fromEntries(commandAreas.map((area) => [area.id, area.label]));
 
   function renderCommandAreaFilters() {
@@ -348,6 +526,7 @@
         <p>${escapeHTML(pdf.summary)}</p>
         <div class="material-focus">${pdf.focus.map((item) => `<span>${escapeHTML(item)}</span>`).join("")}</div>
         <div class="material-integration">✓ ${escapeHTML(pdf.integration)}</div>
+        <a class="material-link" href="${escapeHTML(pdfHref(pdf.file))}" target="_blank" rel="noopener">Apri il PDF →</a>
       </article>`).join("");
   }
 
@@ -487,6 +666,45 @@
         return;
       }
 
+      const formulaCategoryButton = event.target.closest("[data-formula-category]");
+      if (formulaCategoryButton) {
+        state.formulaCategory = formulaCategoryButton.dataset.formulaCategory;
+        document.querySelectorAll("[data-formula-category]").forEach((button) => {
+          button.classList.toggle("is-active", button === formulaCategoryButton);
+        });
+        renderFormulas();
+        return;
+      }
+
+      const formulaIndexButton = event.target.closest("[data-open-formula]");
+      if (formulaIndexButton) {
+        openFormula(formulaIndexButton.dataset.openFormula);
+        return;
+      }
+
+      const formulaPanelButton = event.target.closest("[data-toggle-formula-panel]");
+      if (formulaPanelButton) {
+        const { formulaId, toggleFormulaPanel: panelName, panelLabel } = formulaPanelButton.dataset;
+        const panel = document.querySelector(`#formula-${CSS.escape(panelName)}-${CSS.escape(formulaId)}`);
+        if (!panel) return;
+        const willOpen = panel.hidden;
+        panel.hidden = !willOpen;
+        formulaPanelButton.setAttribute("aria-expanded", String(willOpen));
+        formulaPanelButton.textContent = `${willOpen ? "Nascondi" : "Mostra"} ${panelLabel.toLowerCase()}`;
+        return;
+      }
+
+      const linkedCommand = event.target.closest("[data-open-command]");
+      if (linkedCommand) {
+        openCommand(linkedCommand.dataset.openCommand);
+        return;
+      }
+
+      if (event.target.closest("[data-open-command-all]")) {
+        openCommand();
+        return;
+      }
+
       const commandAreaButton = event.target.closest("[data-command-area]");
       if (commandAreaButton) {
         state.commandArea = commandAreaButton.dataset.commandArea;
@@ -564,6 +782,11 @@
       renderCommands();
     });
 
+    dom.formulaSearch.addEventListener("input", (event) => {
+      state.formulaQuery = event.target.value;
+      renderFormulas();
+    });
+
     dom.exerciseSearch.addEventListener("input", (event) => {
       state.exerciseQuery = event.target.value;
       renderExercises();
@@ -587,6 +810,7 @@
     });
 
     dom.resetFilters.addEventListener("click", resetExerciseFilters);
+    dom.resetFormulaFilters.addEventListener("click", resetFormulaFilters);
 
     dom.themeToggle.addEventListener("click", () => {
       applyTheme(dom.html.dataset.theme === "dark" ? "light" : "dark");
@@ -598,7 +822,7 @@
     if (hash.startsWith("guide/")) {
       setSection("guide", false);
       openTopic(hash.split("/")[1], false);
-    } else if (["guide", "commands", "exercises", "materials"].includes(hash)) {
+    } else if (["guide", "formulas", "commands", "exercises", "materials"].includes(hash)) {
       setSection(hash, false);
     }
   }
@@ -608,6 +832,9 @@
     renderTopicFilter();
     renderTopicMenu();
     renderGuideOverview();
+    renderFormulaCategoryFilters();
+    renderFormulaIndex();
+    renderFormulas();
     renderCommandAreaFilters();
     renderCommands();
     renderMaterials();

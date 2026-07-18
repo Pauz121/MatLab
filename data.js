@@ -114,6 +114,15 @@
       summary: "Funzioni vettoriali, fsolve, metodo del punto fisso e Newton per sistemi, Jacobiano e robotica.",
       focus: ["fsolve", "Jacobiano", "sistemi non lineari", "robotica"],
       integration: "Catalogato come ultimo modulo avanzato, senza sovraccaricare la guida base."
+    },
+    {
+      number: 12,
+      file: "Dispensa_Calcolo_Numerico (1).pdf",
+      title: "Calcolo Numerico — Dispensa completa",
+      pages: 35,
+      summary: "Dalla rappresentazione floating point al fitting: vettori, statistica, sistemi lineari, Gauss, LU, minimi quadrati, interpolazione, equazioni non lineari e ottimizzazione.",
+      focus: ["formulario", "LU", "minimi quadrati", "interpolazione", "Newton"],
+      integration: "Fonte principale delle 36 schede della nuova sezione Concetti e Formule; formulario verificato alle pp. 34–35."
     }
   ];
 

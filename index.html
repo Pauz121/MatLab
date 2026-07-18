@@ -21,6 +21,7 @@
 
     <nav class="main-nav" aria-label="Navigazione principale">
       <button class="nav-button is-active" type="button" data-section="guide" aria-current="page">Guida MATLAB</button>
+      <button class="nav-button" type="button" data-section="formulas">Concetti e Formule</button>
       <button class="nav-button" type="button" data-section="commands">Comandi</button>
       <button class="nav-button" type="button" data-section="exercises">Esercizi</button>
       <button class="nav-button" type="button" data-section="materials">Materiali PDF</button>
@@ -74,6 +75,60 @@ legend('sin(2x)')</code></pre>
           <div id="guide-overview" class="guide-overview"></div>
           <article id="guide-detail" class="guide-detail" hidden></article>
         </div>
+      </div>
+    </section>
+
+    <section class="app-section" id="formulas-section" data-app-section="formulas" hidden>
+      <div class="section-intro formulas-intro">
+        <div>
+          <span class="eyebrow">Dalla dispensa al ragionamento</span>
+          <h1>Formulario spiegato.</h1>
+          <p>Non un elenco da memorizzare: ogni formula è collegata alla teoria, ai simboli, a un caso pratico MATLAB e all’errore che più spesso porta fuori strada.</p>
+        </div>
+        <div class="formula-stat" aria-label="Copertura del formulario">
+          <strong id="formula-coverage-count">0</strong>
+          <span>schede didattiche</span>
+        </div>
+      </div>
+
+      <aside class="formula-source-banner">
+        <div>
+          <span class="formula-source-kicker">Fonte principale verificata</span>
+          <strong>Calcolo Numerico — Dispensa completa</strong>
+          <p>Teoria alle pp. 5–33, formulario e complessità a p. 34, tabella dei comandi MATLAB alle pp. 34–35.</p>
+        </div>
+        <a class="button button-secondary formula-pdf-link" href="Dispensa_Calcolo_Numerico%20(1).pdf#page=34" target="_blank" rel="noopener">Apri il formulario PDF</a>
+      </aside>
+
+      <section class="formula-index-panel" aria-labelledby="formula-index-title">
+        <div class="formula-index-heading">
+          <div>
+            <span class="eyebrow">Indice rapido</span>
+            <h2 id="formula-index-title">Vai subito al concetto</h2>
+          </div>
+          <span class="count-badge" id="formula-index-count">0</span>
+        </div>
+        <div id="formula-index" class="formula-index"></div>
+      </section>
+
+      <div class="formula-toolbar" aria-label="Ricerca e filtri del formulario">
+        <label class="search-field formula-search">
+          <span class="visually-hidden">Cerca una formula o un concetto</span>
+          <span aria-hidden="true">⌕</span>
+          <input id="formula-search" type="search" placeholder="Cerca residuo, Lagrange, Newton…" autocomplete="off">
+        </label>
+        <div id="formula-category-tabs" class="formula-category-tabs" role="group" aria-label="Categoria del formulario"></div>
+      </div>
+
+      <div class="results-row">
+        <p id="formula-result-count" aria-live="polite"></p>
+        <button class="text-button" id="reset-formula-filters" type="button">Azzera filtri</button>
+      </div>
+      <div id="formula-grid" class="formula-grid"></div>
+      <div id="empty-formulas" class="empty-state" hidden>
+        <span aria-hidden="true">⌕</span>
+        <h2>Nessuna formula trovata</h2>
+        <p>Prova un altro termine o seleziona una categoria diversa.</p>
       </div>
     </section>
 
@@ -175,10 +230,10 @@ legend('sin(2x)')</code></pre>
       <div class="section-intro materials-intro">
         <div>
           <span class="eyebrow">Ricognizione completa</span>
-          <h1>11 PDF, organizzati in un percorso unico.</h1>
+          <h1>12 PDF, organizzati in un percorso unico.</h1>
           <p>I materiali originali restano la fonte del corso. Qui trovi cosa contengono e in quali sezioni della piattaforma sono stati integrati.</p>
         </div>
-        <div class="material-stat"><strong>258</strong><span>pagine analizzate</span></div>
+        <div class="material-stat"><strong>293</strong><span>pagine analizzate</span></div>
       </div>
       <div class="coverage-note">
         <span aria-hidden="true">✓</span>
@@ -202,6 +257,7 @@ legend('sin(2x)')</code></pre>
 
   <script src="data.js"></script>
   <script src="commands.js"></script>
+  <script src="formulas.js"></script>
   <script src="demos.js"></script>
   <script src="script.js"></script>
   <script src="demo-engine.js"></script>
